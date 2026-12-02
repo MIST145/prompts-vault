@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PromptVault ✦ A tua biblioteca de prompts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+/* Aplicar preferências ANTES do render para poupar CPU */
+try {
+  const s = JSON.parse(localStorage.getItem('promptvault.settings') || '{}');
+  if (s.animations === false) document.documentElement.classList.add('no-anim');
+} catch(e){}
+</script>
+<style>
+/* ============ BASE ============ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#05050c;--surface:rgba(255,255,255,.04);--surface-2:rgba(255,255,255,.07);
+  --border:rgba(255,255,255,.09);--text:#eef0f8;--muted:#8a92ad;
+  --a1:#7c5cff;--a2:#22d3ee;--a3:#ff4d9d;--a4:#34d399;
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Space Grotesk',system-ui,-apple-system,sans-serif;
+  background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+body.loading{overflow:hidden}
+::selection{background:rgba(124,92,255,.5)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:10px}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.24)}
+img,svg{display:block}
+
+/* ============ PAUSA DE ANIMAÇÕES (performance) ============ */
+html.no-anim .blob,
+html.no-anim .walk-bot,
+html.no-anim .robot-leg-l,
+html.no-anim .robot-leg-r,
+html.no-anim .robot-arm-l,
+html.no-anim .robot-arm-r,
+html.no-anim .carousel,
+html.no-anim .ccard,
+html.no-anim .marquee-track,
+html.no-anim .art-emoji,
+html.no-anim .empty-orb,
+html.no-anim .dot-live,
+html.no-anim .logo-mark,
+html.no-anim .logo-text,
+html.no-anim .helper-bot,
+html.no-anim .helper-bot::after,
+html.no-anim .stat-bar-fill::after,
+html.no-anim .hero-floor::after,
+html.no-anim .btn-primary::after{
+  animation: none !important;
+}
+html.no-anim .cursor-glow,
+html.no-anim #particles{display:none !important}
+html.no-anim .walk-bot{left:50%;transform:translateX(-50%)}
+
+/* ============ PRELOADER ============ */
+.preloader{
+  position:fixed;inset:0;z-index:9999;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;
+  background:radial-gradient(ellipse at center,#0e0a22 0%,#05050c 65%);
+  transition:opacity .8s ease,visibility .8s;
+}
+.preloader.done{opacity:0;visibility:hidden}
+.preloader-bot svg{
+  width:100px;height:120px;
+  filter:drop-shadow(0 0 34px rgba(124,92,255,.9)) drop-shadow(0 0 12px rgba(34,211,238,.6));
+  animation:botIntro 1.6s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes botIntro{from{opacity:0;transform:translateY(30px) scale(.6) rotate(-8deg)}to{opacity:1;transform:none}}
+.preloader-bar{width:min(240px,60vw);height:3px;background:rgba(255,255,255,.07);border-radius:99px;overflow:hidden}
+.preloader-fill{
+  height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3));background-size:200% 100%;
+  box-shadow:0 0 22px var(--a1);
+  animation:preloadFill 1.9s cubic-bezier(.4,0,.2,1) forwards, shimmerBar 1.1s linear infinite;
+}
+@keyframes preloadFill{to{width:100%}}
+@keyframes shimmerBar{from{background-position:-120% 0}to{background-position:220% 0}}
+.preloader-text{font-size:.72rem;letter-spacing:.32em;text-transform:uppercase;color:var(--muted);font-weight:600}
+
+/* ============ CURSOR + FUNDO ============ */
+.cursor-glow{
+  position:fixed;top:0;left:0;width:460px;height:460px;border-radius:50%;
+  background:radial-gradient(circle,rgba(124,92,255,.16) 0%,rgba(34,211,238,.06) 40%,transparent 65%);
+  pointer-events:none;z-index:1;transform:translate(-50%,-50%);
+  will-change:transform;mix-blend-mode:screen;
+}
+@media(hover:none){.cursor-glow{display:none}}
+#particles{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.75}
+.bg{
+  position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  background:radial-gradient(ellipse at 50% -10%,#191234 0%,#05050c 55%);
+}
+.blob{position:absolute;border-radius:50%;filter:blur(110px);opacity:.55;will-change:transform}
+.b1{width:640px;height:640px;top:-240px;left:-180px;background:radial-gradient(circle,#7c5cff,transparent 70%);animation:float1 24s ease-in-out infinite}
+.b2{width:560px;height:560px;bottom:-220px;right:-160px;background:radial-gradient(circle,#22d3ee,transparent 70%);animation:float2 29s ease-in-out infinite}
+.b3{width:520px;height:520px;top:36%;left:46%;background:radial-gradient(circle,#ff4d9d,transparent 70%);opacity:.3;animation:float3 33s ease-in-out infinite}
+@keyframes float1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(120px,80px) scale(1.15)}}
+@keyframes float2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-130px,-90px) scale(1.1)}}
+@keyframes float3{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-40%,-60%) scale(1.25)}}
+.grid-overlay{
+  position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,.032) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.032) 1px,transparent 1px);
+  background-size:64px 64px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 0%,#000 0%,transparent 80%);
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 0%,transparent 80%);
+}
+.noise{
+  position:absolute;inset:0;opacity:.04;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ============ HEADER ============ */
+header{
+  position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:16px;
+  padding:14px clamp(16px,4vw,40px);
+  background:rgba(5,5,12,.62);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--border);
+}
+.logo{display:flex;align-items:center;gap:11px;font-weight:700;font-size:1.05rem;letter-spacing:.01em}
+.logo-mark{
+  width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(135deg,var(--a1),var(--a2));
+  box-shadow:0 0 28px rgba(124,92,255,.7);
+  animation:pulseGlow 3.5s ease-in-out infinite;
+}
+.logo-mark svg{width:20px;height:20px}
+.logo-text{
+  background:linear-gradient(90deg,#fff,#c0b0ff,#7ce7f5,#fff);
+  background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:shimmerText 7s linear infinite;
+}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.stat-chip{
+  display:inline-flex;align-items:center;gap:7px;font-size:.78rem;color:var(--muted);
+  border:1px solid var(--border);background:var(--surface);padding:7px 14px;border-radius:999px;
+  transition:.3s;
+}
+.stat-chip:hover{border-color:rgba(124,92,255,.5);color:#fff}
+.stat-chip b{color:#fff;font-weight:600}
+.dot-live{width:7px;height:7px;border-radius:50%;background:var(--a4);box-shadow:0 0 10px var(--a4);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 24px rgba(124,92,255,.55)}50%{box-shadow:0 0 40px rgba(34,211,238,.8)}}
+@keyframes shimmerText{to{background-position:250% 0}}
+.lang-toggle{
+  display:inline-flex;border-radius:999px;background:var(--surface);
+  border:1px solid var(--border);padding:3px;gap:2px;user-select:none;
+}
+.lang-opt{
+  padding:6px 13px;border-radius:999px;font-size:.74rem;font-weight:700;
+  letter-spacing:.06em;color:var(--muted);cursor:pointer;transition:.25s cubic-bezier(.2,.8,.2,1);
+  font-family:inherit;background:none;border:none;
+}
+.lang-opt:hover{color:#fff}
+.lang-opt.active{
+  background:linear-gradient(135deg,var(--a1),var(--a2));
+  color:#fff;box-shadow:0 4px 14px -2px rgba(124,92,255,.8);
+}
+
+/* ============ LAYOUT ============ */
+.container{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+
+/* ============ HERO ============ */
+.hero{
+  position:relative;margin-top:26px;border-radius:30px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.1);
+  padding:56px clamp(24px,5vw,60px) 150px;min-height:560px;
+  background:
+    radial-gradient(ellipse at 80% 15%,rgba(124,92,255,.32),transparent 52%),
+    radial-gradient(ellipse at 20% 85%,rgba(34,211,238,.22),transparent 52%),
+    linear-gradient(135deg,rgba(10,8,25,.96),rgba(15,12,35,.88));
+  box-shadow:0 50px 110px -50px rgba(124,92,255,.9), inset 0 1px 0 rgba(255,255,255,.1);
+  animation:heroIn .9s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes heroIn{from{opacity:0;transform:translateY(24px) scale(.985)}to{opacity:1;transform:none}}
+.hero-floor{
+  position:absolute;left:-10%;right:-10%;bottom:0;height:210px;z-index:1;pointer-events:none;
+  background:
+    linear-gradient(transparent,rgba(124,92,255,.16)),
+    repeating-linear-gradient(90deg,rgba(124,92,255,.35) 0 1px,transparent 1px 64px),
+    repeating-linear-gradient(0deg,rgba(34,211,238,.22) 0 1px,transparent 1px 34px);
+  transform:perspective(340px) rotateX(62deg);transform-origin:bottom center;
+  -webkit-mask-image:linear-gradient(transparent,#000 35%);mask-image:linear-gradient(transparent,#000 35%);
+  opacity:.55;
+}
+.hero-floor::after{
+  content:'';position:absolute;left:0;right:0;top:38%;height:2px;
+  background:linear-gradient(90deg,transparent,var(--a1),var(--a2),transparent);
+  filter:blur(1px);box-shadow:0 0 30px var(--a1);
+  animation:horizonPulse 4s ease-in-out infinite;
+}
+@keyframes horizonPulse{0%,100%{opacity:.5}50%{opacity:1}}
+.hero-grid{position:relative;z-index:3;display:grid;grid-template-columns:1.15fr .95fr;gap:40px;align-items:center}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;font-size:.7rem;font-weight:700;
+  letter-spacing:.18em;text-transform:uppercase;color:#d6c9ff;
+  border:1px solid rgba(124,92,255,.5);background:rgba(124,92,255,.14);
+  padding:8px 16px;border-radius:999px;margin-bottom:22px;
+  box-shadow:0 0 30px -8px rgba(124,92,255,1);
+}
+.hero-title{font-size:clamp(2rem,4.4vw,3.3rem);line-height:1.04;letter-spacing:-.035em;font-weight:700}
+.hero-title .word{display:inline-block;opacity:0;transform-origin:bottom center;margin-right:.18em}
+body:not(.loading) .hero-title .word{animation:wordIn .9s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes wordIn{from{opacity:0;transform:translateY(30px) rotateX(-55deg) scale(.85);filter:blur(12px)}to{opacity:1;transform:none;filter:none}}
+.grad{
+  background:linear-gradient(100deg,#a78bfa,#22d3ee 50%,#ff4d9d 100%);
+  background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:shimmerText 4s linear infinite;
+}
+.hero p{margin-top:20px;color:#a8afc6;font-size:.98rem;line-height:1.7;max-width:520px;opacity:0}
+body:not(.loading) .hero p{animation:fadeUp .9s .9s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.stat-bars{display:flex;flex-direction:column;gap:16px;margin-top:34px;max-width:380px;opacity:0}
+body:not(.loading) .stat-bars{animation:fadeUp .9s 1.05s cubic-bezier(.2,.8,.2,1) forwards}
+.stat-bar-head{display:flex;justify-content:space-between;font-size:.76rem;color:var(--muted);margin-bottom:7px;font-weight:500}
+.stat-bar-head b{color:#fff;font-weight:600;font-variant-numeric:tabular-nums}
+.stat-bar-track{height:7px;background:rgba(255,255,255,.06);border-radius:99px;overflow:hidden;position:relative}
+.stat-bar-fill{
+  height:100%;width:0;border-radius:99px;position:relative;
+  background:linear-gradient(90deg,var(--a1),var(--a2) 60%,var(--a3));
+  box-shadow:0 0 16px rgba(124,92,255,.9);
+  transition:width 1.6s cubic-bezier(.2,.8,.2,1);
+}
+.stat-bar-fill::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);
+  background-size:70px 100%;animation:shimmerBar 2.2s linear infinite;
+}
+
+/* ============ CARROSSEL 3D ============ */
+.stage{position:relative;width:100%;height:460px;perspective:1500px;perspective-origin:50% 50%;z-index:3;opacity:0}
+body:not(.loading) .stage{animation:fadeUp 1s .5s cubic-bezier(.2,.8,.2,1) forwards}
+.carousel{position:absolute;inset:0;transform-style:preserve-3d;animation:spinCarousel 26s linear infinite}
+@keyframes spinCarousel{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
+.ccard{
+  position:absolute;width:250px;height:310px;left:50%;top:50%;margin-left:-125px;margin-top:-155px;
+  border-radius:22px;padding:24px 22px;display:flex;flex-direction:column;gap:14px;
+  background:linear-gradient(160deg,rgba(38,32,74,.96),rgba(14,11,32,.97));
+  border:1px solid rgba(255,255,255,.13);
+  box-shadow:0 34px 70px -22px rgba(0,0,0,.95),0 0 44px -12px rgba(124,92,255,.65);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  backface-visibility:hidden;animation:cardFloat 4s ease-in-out infinite;
+}
+.ccard:nth-child(1){transform:rotateY(0) translateZ(300px);animation-delay:0s}
+.ccard:nth-child(2){transform:rotateY(72deg) translateZ(300px);animation-delay:.8s}
+.ccard:nth-child(3){transform:rotateY(144deg) translateZ(300px);animation-delay:1.6s}
+.ccard:nth-child(4){transform:rotateY(216deg) translateZ(300px);animation-delay:2.4s}
+.ccard:nth-child(5){transform:rotateY(288deg) translateZ(300px);animation-delay:3.2s}
+@keyframes cardFloat{0%,100%{translate:0 0}50%{translate:0 -12px}}
+.ccard-emoji{font-size:2.4rem;filter:drop-shadow(0 4px 16px rgba(0,0,0,.6))}
+.ccard-title{font-size:1rem;font-weight:600;line-height:1.3;color:#fff}
+.ccard-tag{
+  font-size:.62rem;text-transform:uppercase;letter-spacing:.12em;font-weight:700;
+  padding:5px 11px;border-radius:999px;width:fit-content;
+  color:hsl(var(--h,260) 90% 82%);background:hsl(var(--h,260) 90% 60% / .18);
+  border:1px solid hsl(var(--h,260) 90% 65% / .35);
+}
+.ccard-snippet{
+  font-family:'JetBrains Mono',monospace;font-size:.72rem;line-height:1.65;color:#9aa3bd;
+  flex:1;overflow:hidden;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;
+}
+.ccard::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(160deg,rgba(255,255,255,.12),transparent 40%)}
+
+/* ============ WALK BOT ============ */
+.walk-bot{
+  position:absolute;bottom:42px;left:-150px;width:120px;height:144px;z-index:5;
+  animation:walkPath 22s linear infinite;
+  filter:drop-shadow(0 0 28px rgba(124,92,255,.8)) drop-shadow(0 18px 20px rgba(0,0,0,.6));
+}
+@keyframes walkPath{
+  0%{left:-150px;transform:scaleX(1)}
+  45%{left:calc(100% + 30px);transform:scaleX(1)}
+  50%{left:calc(100% + 30px);transform:scaleX(-1)}
+  95%{left:-150px;transform:scaleX(-1)}
+  100%{left:-150px;transform:scaleX(1)}
+}
+.robot-svg{width:100%;height:100%}
+.robot-leg,.robot-arm{transform-box:fill-box;transform-origin:top center}
+.robot-leg-l{animation:legWalk .62s ease-in-out infinite}
+.robot-leg-r{animation:legWalk .62s ease-in-out infinite .31s}
+.robot-arm-l{animation:armSwing .62s ease-in-out infinite}
+.robot-arm-r{animation:armSwing .62s ease-in-out infinite .31s}
+@keyframes legWalk{0%,100%{transform:rotate(-16deg)}50%{transform:rotate(16deg)}}
+@keyframes armSwing{0%,100%{transform:rotate(12deg)}50%{transform:rotate(-12deg)}}
+
+/* ============ HELPER BOT ============ */
+.helper-bot{
+  position:fixed;bottom:22px;right:22px;z-index:90;
+  width:68px;height:84px;cursor:pointer;user-select:none;touch-action:none;
+  animation:helperBob 3.2s ease-in-out infinite;
+  filter:drop-shadow(0 0 26px rgba(124,92,255,.85));
+  transition:filter .3s;
+}
+@keyframes helperBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-11px)}}
+.helper-bot.drag-enabled{cursor:grab}
+.helper-bot.dragging{cursor:grabbing;animation-play-state:paused;filter:drop-shadow(0 0 40px rgba(255,77,157,1))}
+.helper-bot.bot-working{filter:drop-shadow(0 0 40px rgba(34,211,238,1)) drop-shadow(0 0 20px rgba(124,92,255,1))}
+.helper-inner{width:100%;height:100%;transition:transform .3s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.helper-bot:hover .helper-inner{transform:scale(1.14) rotate(-4deg)}
+.helper-bot.bot-working .helper-inner{animation:botWork .8s cubic-bezier(.2,.8,.2,1)}
+@keyframes botWork{
+  0%{transform:rotate(0) scale(1)}
+  20%{transform:rotate(-12deg) scale(1.1)}
+  40%{transform:rotate(12deg) scale(1.12)}
+  60%{transform:rotate(-8deg) scale(1.08)}
+  80%{transform:rotate(6deg) scale(1.04)}
+  100%{transform:rotate(0) scale(1)}
+}
+.helper-bot::before{
+  content:attr(data-tip);position:absolute;bottom:100%;right:0;margin-bottom:10px;
+  padding:9px 14px;border-radius:12px;white-space:nowrap;
+  background:rgba(20,16,40,.95);border:1px solid rgba(124,92,255,.5);
+  color:#e0d8ff;font-size:.74rem;font-weight:500;
+  box-shadow:0 10px 30px -10px rgba(124,92,255,.9);
+  opacity:0;transform:translateY(6px);pointer-events:none;
+  transition:opacity .3s,transform .3s;
+}
+.helper-bot:hover::before{opacity:1;transform:translateY(0)}
+.helper-bot::after{
+  content:'';position:absolute;inset:-6px;border-radius:50%;
+  border:1px solid rgba(124,92,255,.4);animation:helperRing 2.6s ease-out infinite;pointer-events:none;
+}
+@keyframes helperRing{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.5);opacity:0}}
+
+/* ============ BOT MENU ============ */
+.bot-menu{
+  position:fixed;z-index:95;width:290px;padding:8px;
+  border-radius:18px;
+  background:linear-gradient(180deg,rgba(20,18,40,.98),rgba(12,10,26,.98));
+  border:1px solid rgba(124,92,255,.4);
+  box-shadow:0 30px 80px -20px rgba(0,0,0,.9),0 0 60px -20px rgba(124,92,255,.7);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  opacity:0;visibility:hidden;pointer-events:none;
+  transform:translateY(10px) scale(.92);transform-origin:bottom center;
+  transition:opacity .25s,transform .35s cubic-bezier(.2,.8,.2,1.15),visibility .25s;
+}
+.bot-menu.open{opacity:1;visibility:visible;pointer-events:auto;transform:none}
+.bot-menu-header{padding:12px 14px 10px;font-size:.8rem;color:var(--muted);font-weight:500;display:flex;align-items:center;gap:8px}
+.bot-menu-header::before{
+  content:'';width:6px;height:6px;border-radius:50%;background:var(--a4);
+  box-shadow:0 0 10px var(--a4);animation:blink 2s infinite;
+}
+.bot-menu-items{display:flex;flex-direction:column;gap:2px}
+.bot-menu-item{
+  display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:11px;
+  background:transparent;border:none;color:var(--text);font-family:inherit;
+  font-size:.86rem;font-weight:500;cursor:pointer;transition:background .2s,transform .15s;
+  text-align:left;position:relative;overflow:hidden;
+}
+.bot-menu-item:hover{background:rgba(124,92,255,.16)}
+.bot-menu-item:active{transform:scale(.97)}
+.bot-menu-item.acting{background:linear-gradient(90deg,rgba(124,92,255,.4),rgba(34,211,238,.3))}
+.bmi-icon{font-size:1.15rem;flex-shrink:0;filter:drop-shadow(0 0 6px rgba(124,92,255,.5))}
+.bmi-label{flex:1}
+.bmi-value{
+  font-size:.7rem;font-weight:700;padding:3px 9px;border-radius:999px;
+  background:rgba(52,211,153,.18);color:#6ee7b7;
+  border:1px solid rgba(52,211,153,.35);letter-spacing:.04em;
+}
+.bmi-value.off{background:rgba(255,255,255,.06);color:#8a92ad;border-color:rgba(255,255,255,.1)}
+.bmi-value.on{background:rgba(255,77,157,.18);color:#ff9bc7;border-color:rgba(255,77,157,.35)}
+.bot-menu-sep{height:1px;background:rgba(255,255,255,.08);margin:6px 4px}
+
+/* ============ BOT BUBBLE ============ */
+.bot-bubble{
+  position:fixed;z-index:94;padding:8px 14px;border-radius:12px;
+  background:rgba(20,18,40,.97);border:1px solid rgba(124,92,255,.5);
+  color:#e0d8ff;font-size:.8rem;font-weight:500;white-space:nowrap;
+  opacity:0;pointer-events:none;transition:opacity .2s;
+  box-shadow:0 8px 24px -8px rgba(124,92,255,.8);
+  transform:translate(-50%,-100%);
+}
+.bot-bubble.show{opacity:1}
+.bot-bubble::after{
+  content:'';position:absolute;bottom:-6px;left:50%;
+  transform:translateX(-50%) rotate(45deg);width:10px;height:10px;
+  background:rgba(20,18,40,.97);
+  border-right:1px solid rgba(124,92,255,.5);border-bottom:1px solid rgba(124,92,255,.5);
+}
+
+/* ============ MARQUEE ============ */
+.marquee{
+  position:relative;margin-top:44px;overflow:hidden;
+  border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  padding:18px 0;background:rgba(255,255,255,.018);
+}
+.marquee::before,.marquee::after{content:'';position:absolute;top:0;bottom:0;width:120px;z-index:2;pointer-events:none}
+.marquee::before{left:0;background:linear-gradient(90deg,var(--bg),transparent)}
+.marquee::after{right:0;background:linear-gradient(270deg,var(--bg),transparent)}
+.marquee-track{
+  display:flex;gap:52px;white-space:nowrap;width:max-content;
+  animation:marquee 32s linear infinite;
+  font-size:.86rem;font-weight:600;color:var(--muted);
+  letter-spacing:.14em;text-transform:uppercase;
+}
+.marquee-track span{display:inline-flex;align-items:center;gap:52px}
+.marquee-track .star{color:var(--a2);font-size:1rem;filter:drop-shadow(0 0 6px var(--a2))}
+@keyframes marquee{to{transform:translateX(-50%)}}
+
+/* ============ HINT ============ */
+.hint-banner{
+  display:flex;align-items:center;gap:12px;padding:13px 18px;margin-top:26px;border-radius:14px;
+  background:linear-gradient(135deg,rgba(124,92,255,.16),rgba(34,211,238,.1));
+  border:1px solid rgba(124,92,255,.35);
+  font-size:.86rem;color:#c8cdf0;animation:fadeUp .6s .25s both;
+}
+.hint-banner.hidden{display:none}
+.hint-icon{font-size:1.15rem;filter:drop-shadow(0 0 8px rgba(124,92,255,.7))}
+.hint-banner code{
+  font-family:'JetBrains Mono',monospace;background:rgba(0,0,0,.4);
+  padding:2px 8px;border-radius:6px;font-size:.82em;color:#a5b4fc;
+}
+.hint-close{margin-left:auto;background:none;border:none;color:#8a92ad;font-size:1.4rem;cursor:pointer;padding:0 6px;line-height:1;transition:.2s}
+.hint-close:hover{color:#fff}
+
+/* ============ COMPOSER ============ */
+.composer{
+  position:relative;margin-top:26px;padding:26px;border-radius:24px;
+  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.016));
+  border:1px solid var(--border);
+  transition:border-color .35s,box-shadow .35s;
+  animation:fadeUp .8s .2s cubic-bezier(.2,.8,.2,1) both;
+}
+.composer:focus-within{border-color:rgba(124,92,255,.45);box-shadow:0 28px 80px -42px rgba(124,92,255,1),0 0 0 1px rgba(124,92,255,.15)}
+.composer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.composer-head h2{font-size:1rem;font-weight:600;display:flex;align-items:center;gap:10px}
+.composer-head h2::before{content:'';width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--a1),var(--a2));box-shadow:0 0 14px var(--a1);animation:blink 2.4s infinite}
+.row{display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.row .field:first-child{flex:2;min-width:200px}
+.row .field:last-child{flex:1;min-width:150px}
+.field{
+  width:100%;background:rgba(0,0,0,.4);border:1px solid var(--border);border-radius:13px;
+  padding:13px 16px;color:var(--text);font-family:inherit;font-size:.94rem;
+  transition:border-color .25s,box-shadow .25s,background .25s;
+}
+.field::placeholder{color:#5d6480}
+.field:focus{outline:none;border-color:rgba(124,92,255,.8);background:rgba(0,0,0,.58);box-shadow:0 0 0 4px rgba(124,92,255,.14),0 0 30px -8px rgba(124,92,255,.7)}
+textarea.field{font-family:'JetBrains Mono',monospace;font-size:.86rem;line-height:1.7;min-height:150px;resize:vertical}
+.composer-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:18px;flex-wrap:wrap}
+.counter{font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* ============ BUTTONS ============ */
+.btn{
+  position:relative;overflow:hidden;border:none;cursor:pointer;font-family:inherit;
+  font-weight:600;font-size:.88rem;border-radius:12px;padding:12px 22px;
+  display:inline-flex;align-items:center;gap:9px;
+  transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .28s,background .28s,border-color .28s,color .28s;
+}
+.btn:active{transform:scale(.96)}
+.btn svg{width:16px;height:16px;flex-shrink:0}
+.btn-primary{background:linear-gradient(135deg,var(--a1),#5b8cff 50%,var(--a2));color:#fff;box-shadow:0 12px 32px -12px rgba(124,92,255,1)}
+.btn-primary::after{
+  content:'';position:absolute;top:0;left:-120%;width:60%;height:100%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);
+  transform:skewX(-20deg);transition:left .6s ease;
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 18px 44px -12px rgba(124,92,255,1)}
+.btn-primary:hover::after{left:130%}
+.btn-ghost{background:var(--surface-2);color:var(--text);border:1px solid var(--border)}
+.btn-ghost:hover{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.26);transform:translateY(-1px)}
+.btn-danger{background:linear-gradient(135deg,#ff4d6d,#c026d3);color:#fff;box-shadow:0 12px 32px -12px rgba(255,77,109,1)}
+.btn-danger:hover{transform:translateY(-2px);box-shadow:0 18px 44px -12px rgba(255,77,109,1)}
+.btn-io{background:var(--surface);color:var(--text);border:1px solid var(--border);font-size:.84rem;padding:12px 18px}
+.btn-io:hover{border-color:rgba(124,92,255,.5);color:#fff;background:linear-gradient(135deg,rgba(124,92,255,.18),rgba(34,211,238,.12));transform:translateY(-2px);box-shadow:0 10px 26px -10px rgba(124,92,255,.9)}
+
+/* ============ TOOLBAR ============ */
+.toolbar{display:flex;gap:12px;align-items:center;margin:32px 0 16px;flex-wrap:wrap}
+.search{flex:1;min-width:240px;position:relative}
+.search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:#6a7190;pointer-events:none;transition:color .25s}
+.search:focus-within svg{color:var(--a2)}
+.search .field{padding-left:46px}
+.chips{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:24px}
+.chip{
+  padding:8px 16px;border-radius:999px;font-size:.79rem;font-weight:600;
+  border:1px solid var(--border);background:var(--surface);color:var(--muted);
+  cursor:pointer;transition:.24s cubic-bezier(.2,.8,.2,1);font-family:inherit;
+}
+.chip:hover{color:#fff;border-color:rgba(255,255,255,.24);transform:translateY(-2px)}
+.chip.active{background:linear-gradient(135deg,rgba(124,92,255,1),rgba(34,211,238,.92));color:#fff;border-color:transparent;box-shadow:0 10px 26px -8px rgba(124,92,255,1)}
+
+/* ============ GRID ============ */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:20px;padding-bottom:110px}
+.card{
+  position:relative;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.016));
+  border:1px solid var(--border);
+  transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+  translate:0 0;
+  transition:transform .3s cubic-bezier(.2,.8,.2,1),translate .3s,box-shadow .35s,border-color .35s;
+  transform-style:preserve-3d;animation:cardIn .55s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes cardIn{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1}}
+.card:hover{translate:0 -7px;border-color:rgba(124,92,255,.55);box-shadow:0 34px 70px -26px rgba(124,92,255,.9)}
+.card.flash{animation:flashOk .9s ease}
+@keyframes flashOk{0%{box-shadow:0 0 0 0 rgba(52,211,153,.8)}100%{box-shadow:0 0 0 26px rgba(52,211,153,0)}}
+.card-art{height:84px;position:relative;overflow:hidden;display:grid;place-items:center}
+.card-art::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 72% 15%,rgba(255,255,255,.42),transparent 62%);opacity:.55}
+.card-art::after{content:'';position:absolute;inset:0;opacity:.14;background-image:linear-gradient(115deg,transparent 46%,rgba(255,255,255,.9) 50%,transparent 54%);background-size:28px 28px}
+.art-emoji{position:relative;z-index:1;font-size:2rem;filter:drop-shadow(0 4px 16px rgba(0,0,0,.6));animation:floatY 4.5s ease-in-out infinite}
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.card-body{padding:18px 20px 20px;display:flex;flex-direction:column;flex:1}
+.card-top{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
+.card-title{font-size:1rem;font-weight:600;line-height:1.35;letter-spacing:-.01em;flex:1;word-break:break-word}
+.tag-pill{
+  font-size:.6rem;text-transform:uppercase;letter-spacing:.1em;font-weight:700;
+  padding:5px 11px;border-radius:999px;white-space:nowrap;flex-shrink:0;
+  color:hsl(var(--h) 90% 82%);background:hsl(var(--h) 85% 55% / .18);
+  border:1px solid hsl(var(--h) 85% 62% / .35);
+}
+.card-text{
+  font-family:'JetBrains Mono',monospace;font-size:.79rem;line-height:1.7;color:#b3bad0;
+  white-space:pre-wrap;word-break:break-word;flex:1;
+  display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;
+}
+.card-text.expanded{-webkit-line-clamp:unset;display:block;max-height:340px;overflow:auto}
+.more-btn{background:none;border:none;color:var(--a2);font-family:inherit;font-size:.75rem;font-weight:600;cursor:pointer;padding:8px 0 0;text-align:left;transition:.2s;opacity:.85}
+.more-btn:hover{opacity:1;text-decoration:underline}
+.card-actions{display:flex;gap:8px;margin-top:16px}
+.btn-copy{
+  flex:1;justify-content:center;padding:10px 14px;font-size:.82rem;border-radius:11px;
+  background:linear-gradient(135deg,rgba(124,92,255,.26),rgba(34,211,238,.18));
+  border:1px solid rgba(124,92,255,.4);color:#e0e6ff;
+}
+.btn-copy:hover{background:linear-gradient(135deg,rgba(124,92,255,.55),rgba(34,211,238,.35));border-color:rgba(124,92,255,.85);transform:translateY(-2px);box-shadow:0 12px 30px -10px rgba(124,92,255,1)}
+.btn-copy.copied{background:linear-gradient(135deg,rgba(52,211,153,.42),rgba(34,211,238,.28));border-color:rgba(52,211,153,.7);color:#c9ffe9}
+.icon-btn{
+  width:40px;height:40px;flex-shrink:0;display:grid;place-items:center;border-radius:11px;
+  background:var(--surface-2);border:1px solid var(--border);color:var(--muted);
+  cursor:pointer;transition:.22s cubic-bezier(.2,.8,.2,1);
+}
+.icon-btn svg{width:16px;height:16px}
+.icon-btn:hover{color:#fff;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28);transform:translateY(-2px)}
+.icon-btn.danger:hover{color:#ff6b8a;background:rgba(255,77,141,.16);border-color:rgba(255,77,141,.55)}
+
+/* ============ EMPTY ============ */
+.empty{
+  grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:80px 24px;color:var(--muted);
+  border:1px dashed rgba(255,255,255,.14);border-radius:22px;background:rgba(255,255,255,.015);
+  animation:cardIn .55s both;
+}
+.empty-orb{
+  width:82px;height:82px;border-radius:50%;display:grid;place-items:center;font-size:1.9rem;
+  background:linear-gradient(135deg,rgba(124,92,255,.32),rgba(34,211,238,.22));
+  border:1px solid rgba(124,92,255,.45);margin-bottom:20px;
+  box-shadow:0 0 50px -6px rgba(124,92,255,.9);animation:floatY 3.6s ease-in-out infinite;
+}
+.empty h3{color:#fff;font-size:1.08rem;margin-bottom:8px;font-weight:600}
+.empty p{font-size:.88rem;max-width:360px;line-height:1.65}
+
+/* ============ TOAST ============ */
+.toast{
+  position:fixed;left:50%;bottom:32px;transform:translate(-50%,32px) scale(.94);
+  display:flex;align-items:center;gap:12px;padding:14px 24px;border-radius:14px;
+  background:rgba(20,18,36,.96);border:1px solid rgba(255,255,255,.14);color:#fff;
+  font-size:.88rem;font-weight:500;opacity:0;pointer-events:none;z-index:300;
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  box-shadow:0 28px 70px -24px rgba(0,0,0,.95);
+  transition:opacity .32s,transform .42s cubic-bezier(.2,.9,.25,1.2);
+}
+.toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
+.toast.error{border-color:rgba(255,77,109,.6)}
+.toast-icon{
+  width:24px;height:24px;border-radius:50%;display:grid;place-items:center;
+  font-size:.74rem;font-weight:700;flex-shrink:0;
+  background:linear-gradient(135deg,#22d3ee,#7c5cff);
+}
+.toast.error .toast-icon{background:linear-gradient(135deg,#ff4d6d,#c026d3)}
+
+/* ============ MODAL ============ */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;
+  background:rgba(3,3,8,.75);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  opacity:0;pointer-events:none;transition:opacity .28s;
+}
+.modal-backdrop.open{opacity:1;pointer-events:auto}
+.modal{
+  width:min(460px,94vw);padding:30px;border-radius:24px;
+  background:linear-gradient(180deg,#17142e,#0d0b18);
+  border:1px solid rgba(255,255,255,.12);
+  box-shadow:0 54px 100px -36px rgba(0,0,0,.95),0 0 70px -30px rgba(124,92,255,.9);
+  transform:translateY(18px) scale(.95);transition:transform .4s cubic-bezier(.2,.9,.25,1.15);
+}
+.modal-backdrop.open .modal{transform:none}
+.modal h3{font-size:1.1rem;margin-bottom:8px;font-weight:600}
+.modal p{font-size:.88rem;color:var(--muted);line-height:1.65;margin-bottom:24px}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+
+/* ============ RESPONSIVO ============ */
+@media(max-width:900px){
+  .hero-grid{grid-template-columns:1fr;gap:30px}
+  .stage{height:400px;order:-1}
+  .hero{padding:44px 22px 140px;min-height:auto}
+  .walk-bot{width:96px;height:116px;bottom:30px}
+  .btn-io span{display:none}
+  .btn-io{padding:12px 14px}
+}
+@media(max-width:640px){
+  .hero{padding:36px 20px 130px}
+  .composer{padding:18px}
+  .row .field:last-child{min-width:100%}
+  .grid{grid-template-columns:1fr}
+  header{padding:12px 16px;gap:8px}
+  .hero-title{font-size:clamp(1.7rem,7vw,2.4rem)}
+  .helper-bot{width:56px;height:70px;bottom:16px;right:16px}
+  .helper-bot::before{font-size:.68rem}
+  .marquee-track{gap:36px;font-size:.76rem}
+  .marquee-track span{gap:36px}
+  .lang-opt{padding:5px 10px;font-size:.7rem}
+  .hint-banner{font-size:.78rem;padding:11px 14px}
+  .modal-actions{flex-direction:column-reverse}
+  .modal-actions .btn{width:100%;justify-content:center}
+  .bot-menu{width:calc(100vw - 32px);max-width:300px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  .walk-bot,.carousel,.cursor-glow,#particles{display:none !important}
+  .card{transform:none !important}
+}
+</style>
+</head>
+<body class="loading">
+
+<!-- PRELOADER -->
+<div class="preloader" id="preloader">
+  <div class="preloader-bot">
+    <svg viewBox="0 0 100 120" aria-hidden="true">
+      <defs><linearGradient id="rg0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
+      <line x1="50" y1="18" x2="50" y2="28" stroke="url(#rg0)" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="50" cy="15" r="4" fill="#22d3ee"><animate attributeName="opacity" values="1;.35;1" dur="1.2s" repeatCount="indefinite"/></circle>
+      <rect x="26" y="28" width="48" height="38" rx="12" fill="#1a1730" stroke="url(#rg0)" stroke-width="2"/>
+      <circle cx="40" cy="46" r="5" fill="#22d3ee"/><circle cx="60" cy="46" r="5" fill="#22d3ee"/>
+      <rect x="42" y="56" width="16" height="3" rx="1.5" fill="#7c5cff"/>
+      <rect x="32" y="72" width="36" height="30" rx="8" fill="#1a1730" stroke="url(#rg0)" stroke-width="2"/>
+      <circle cx="50" cy="88" r="5" fill="#ff4d9d"><animate attributeName="opacity" values=".4;1;.4" dur="1.6s" repeatCount="indefinite"/></circle>
+      <g class="robot-arm robot-arm-l"><line x1="32" y1="78" x2="18" y2="98" stroke="url(#rg0)" stroke-width="4" stroke-linecap="round"/><circle cx="18" cy="98" r="4" fill="#22d3ee"/></g>
+      <g class="robot-arm robot-arm-r"><line x1="68" y1="78" x2="82" y2="98" stroke="url(#rg0)" stroke-width="4" stroke-linecap="round"/><circle cx="82" cy="98" r="4" fill="#22d3ee"/></g>
+      <g class="robot-leg robot-leg-l"><line x1="42" y1="102" x2="42" y2="116" stroke="url(#rg0)" stroke-width="4" stroke-linecap="round"/><ellipse cx="42" cy="117" rx="6" ry="3" fill="#22d3ee"/></g>
+      <g class="robot-leg robot-leg-r"><line x1="58" y1="102" x2="58" y2="116" stroke="url(#rg0)" stroke-width="4" stroke-linecap="round"/><ellipse cx="58" cy="117" rx="6" ry="3" fill="#22d3ee"/></g>
+    </svg>
+  </div>
+  <div class="preloader-bar"><div class="preloader-fill"></div></div>
+  <div class="preloader-text" id="preloaderText">A inicializar PromptVault</div>
+</div>
+
+<!-- CURSOR + PARTICLES + BG -->
+<div class="cursor-glow" id="cursorGlow"></div>
+<canvas id="particles"></canvas>
+<div class="bg" aria-hidden="true">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div class="grid-overlay"></div><div class="noise"></div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>
+      </svg>
+    </div>
+    <span class="logo-text">PromptVault</span>
+  </div>
+  <div class="header-right">
+    <span class="stat-chip"><span class="dot-live"></span><b id="statCount">0</b> <span data-i18n="statPrompts">prompts</span></span>
+    <div class="lang-toggle" role="group" aria-label="Idioma / Language">
+      <button class="lang-opt active" data-lang="pt">PT</button>
+      <button class="lang-opt" data-lang="en">EN</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-floor" aria-hidden="true"></div>
+    <div class="walk-bot" aria-hidden="true">
+      <svg viewBox="0 0 100 120" class="robot-svg">
+        <defs><linearGradient id="rg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
+        <line x1="50" y1="18" x2="50" y2="28" stroke="url(#rg2)" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="50" cy="15" r="4" fill="#22d3ee"><animate attributeName="opacity" values="1;.35;1" dur="1.2s" repeatCount="indefinite"/></circle>
+        <rect x="26" y="28" width="48" height="38" rx="12" fill="#1a1730" stroke="url(#rg2)" stroke-width="2"/>
+        <circle cx="40" cy="46" r="5" fill="#22d3ee"/><circle cx="60" cy="46" r="5" fill="#22d3ee"/>
+        <rect x="42" y="56" width="16" height="3" rx="1.5" fill="#7c5cff"/>
+        <rect x="32" y="72" width="36" height="30" rx="8" fill="#1a1730" stroke="url(#rg2)" stroke-width="2"/>
+        <circle cx="50" cy="88" r="5" fill="#ff4d9d"><animate attributeName="opacity" values=".4;1;.4" dur="1.6s" repeatCount="indefinite"/></circle>
+        <g class="robot-arm robot-arm-l"><line x1="32" y1="78" x2="18" y2="98" stroke="url(#rg2)" stroke-width="4" stroke-linecap="round"/><circle cx="18" cy="98" r="4" fill="#22d3ee"/></g>
+        <g class="robot-arm robot-arm-r"><line x1="68" y1="78" x2="82" y2="98" stroke="url(#rg2)" stroke-width="4" stroke-linecap="round"/><circle cx="82" cy="98" r="4" fill="#22d3ee"/></g>
+        <g class="robot-leg robot-leg-l"><line x1="42" y1="102" x2="42" y2="116" stroke="url(#rg2)" stroke-width="4" stroke-linecap="round"/><ellipse cx="42" cy="117" rx="6" ry="3" fill="#22d3ee"/></g>
+        <g class="robot-leg robot-leg-r"><line x1="58" y1="102" x2="58" y2="116" stroke="url(#rg2)" stroke-width="4" stroke-linecap="round"/><ellipse cx="58" cy="117" rx="6" ry="3" fill="#22d3ee"/></g>
+      </svg>
+    </div>
+    <div class="hero-grid">
+      <div class="hero-left">
+        <span class="hero-badge" data-i18n="heroBadge">✦ Biblioteca pessoal · zero configuração</span>
+        <h1 class="hero-title" id="heroTitle"></h1>
+        <p data-i18n="heroP">Tudo fica guardado localmente no teu navegador.</p>
+        <div class="stat-bars">
+          <div><div class="stat-bar-head"><span data-i18n="statBar1">Prompts na biblioteca</span><b id="sb1v">0</b></div><div class="stat-bar-track"><div class="stat-bar-fill" id="sb1"></div></div></div>
+          <div><div class="stat-bar-head"><span data-i18n="statBar2">Categorias únicas</span><b id="sb2v">0</b></div><div class="stat-bar-track"><div class="stat-bar-fill" id="sb2"></div></div></div>
+          <div><div class="stat-bar-head"><span data-i18n="statBar3">Privacidade total</span><b>100%</b></div><div class="stat-bar-track"><div class="stat-bar-fill" id="sb3"></div></div></div>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="stage">
+          <div class="carousel" id="carousel">
+            <div class="ccard" style="--h:260"><div class="ccard-emoji">🚀</div><div class="ccard-tag" style="--h:260">Código</div><div class="ccard-title">Explicar código como a um sénior</div><div class="ccard-snippet">Analisa o código e explica-o como se estivesses a falar com um programador sénior.</div></div>
+            <div class="ccard" style="--h:190"><div class="ccard-emoji">✨</div><div class="ccard-tag" style="--h:190">Escrita</div><div class="ccard-title">Reescrever com tom profissional</div><div class="ccard-snippet">Reescreve o texto mantendo o significado, com tom profissional e claro.</div></div>
+            <div class="ccard" style="--h:320"><div class="ccard-emoji">🧠</div><div class="ccard-tag" style="--h:320">Ideias</div><div class="ccard-title">Brainstorm de ideias virais</div><div class="ccard-snippet">Gera 10 ideias de conteúdo para redes sociais com formato, gancho e CTA.</div></div>
+            <div class="ccard" style="--h:15"><div class="ccard-emoji">🎨</div><div class="ccard-tag" style="--h:15">Imagem</div><div class="ccard-title">Prompts de imagem incríveis</div><div class="ccard-snippet">Cria prompts detalhados para geração de imagem com estilos variados.</div></div>
+            <div class="ccard" style="--h:280"><div class="ccard-emoji">🎯</div><div class="ccard-tag" style="--h:280">Estratégia</div><div class="ccard-title">Analisar concorrência</div><div class="ccard-snippet">Faz uma análise SWOT e sugere 3 ações prioritárias.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span data-i18n="marquee">Guardado localmente <em class="star">✦</em> Copia com um clique <em class="star">✦</em> Sem contas <em class="star">✦</em> Zero configuração <em class="star">✦</em> Tudo no teu navegador <em class="star">✦</em></span>
+      <span data-i18n="marquee">Guardado localmente <em class="star">✦</em> Copia com um clique <em class="star">✦</em> Sem contas <em class="star">✦</em> Zero configuração <em class="star">✦</em> Tudo no teu navegador <em class="star">✦</em></span>
+    </div>
+  </div>
+
+  <!-- HINT -->
+  <div class="hint-banner" id="hintBanner">
+    <span class="hint-icon">💡</span>
+    <span data-i18n="importHint">Dica: clica no bot <b>🤖</b> no canto para abrir as opções (idioma, sons, animações, arrastar).</span>
+    <button class="hint-close" id="hintClose" aria-label="Fechar">×</button>
+  </div>
+
+  <!-- COMPOSER -->
+  <form class="composer" id="form" autocomplete="off">
+    <div class="composer-head">
+      <h2 id="formTitle" data-i18n="newPrompt">Novo prompt</h2>
+      <button type="button" class="btn btn-ghost" id="cancelEdit" data-i18n="cancelEdit" hidden>Cancelar edição</button>
+    </div>
+    <div class="row">
+      <input class="field" id="fTitle" data-i18n-ph="titlePlaceholder" placeholder="Título do prompt…" maxlength="90" required />
+      <input class="field" id="fTag" data-i18n-ph="tagPlaceholder" placeholder="Categoria (ex: Código)" list="tagList" maxlength="26" />
+      <datalist id="tagList"></datalist>
+    </div>
+    <textarea class="field" id="fContent" data-i18n-ph="contentPlaceholder" placeholder="Cola aqui o teu prompt completo…" required></textarea>
+    <div class="composer-foot">
+      <span class="counter" id="counter">0 caracteres</span>
+      <button class="btn btn-primary" type="submit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/>
+          <polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
+        </svg>
+        <span id="submitLabel" data-i18n="savePrompt">Guardar prompt</span>
+      </button>
+    </div>
+  </form>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input class="field" id="search" data-i18n-ph="searchPlaceholder" placeholder="Procurar…" />
+    </div>
+    <button type="button" class="btn btn-io" id="exportBtn" title="Exportar backup">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M5 21h14"/></svg>
+      <span data-i18n="exportBtn">Exportar</span>
+    </button>
+    <button type="button" class="btn btn-io" id="importBtn" title="Importar prompts">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><polyline points="7 8 12 3 17 8"/><path d="M5 21h14"/></svg>
+      <span data-i18n="importBtn">Importar</span>
+    </button>
+    <input type="file" id="importFile" accept="application/json,.json" hidden />
+  </div>
+
+  <div class="chips" id="chips"></div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<!-- HELPER BOT -->
+<div class="helper-bot" id="helperBot" role="button" aria-label="Menu do bot" data-tip="Precisas de ajuda? Clica em mim ✦">
+  <div class="helper-inner">
+    <svg viewBox="0 0 100 120" class="robot-svg">
+      <defs><linearGradient id="rg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
+      <line x1="50" y1="18" x2="50" y2="28" stroke="url(#rg3)" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="50" cy="15" r="4" fill="#22d3ee"><animate attributeName="opacity" values="1;.35;1" dur="1.2s" repeatCount="indefinite"/></circle>
+      <rect x="26" y="28" width="48" height="38" rx="12" fill="#1a1730" stroke="url(#rg3)" stroke-width="2"/>
+      <circle cx="40" cy="46" r="5" fill="#22d3ee"/><circle cx="60" cy="46" r="5" fill="#22d3ee"/>
+      <rect x="42" y="56" width="16" height="3" rx="1.5" fill="#7c5cff"/>
+      <rect x="32" y="72" width="36" height="30" rx="8" fill="#1a1730" stroke="url(#rg3)" stroke-width="2"/>
+      <circle cx="50" cy="88" r="5" fill="#ff4d9d"><animate attributeName="opacity" values=".4;1;.4" dur="1.6s" repeatCount="indefinite"/></circle>
+      <g class="robot-arm robot-arm-l"><line x1="32" y1="78" x2="20" y2="96" stroke="url(#rg3)" stroke-width="4" stroke-linecap="round"/><circle cx="20" cy="96" r="4" fill="#22d3ee"/></g>
+      <g class="robot-arm robot-arm-r"><line x1="68" y1="78" x2="80" y2="96" stroke="url(#rg3)" stroke-width="4" stroke-linecap="round"/><circle cx="80" cy="96" r="4" fill="#22d3ee"/></g>
+      <g class="robot-leg robot-leg-l"><line x1="42" y1="102" x2="42" y2="116" stroke="url(#rg3)" stroke-width="4" stroke-linecap="round"/><ellipse cx="42" cy="117" rx="6" ry="3" fill="#22d3ee"/></g>
+      <g class="robot-leg robot-leg-r"><line x1="58" y1="102" x2="58" y2="116" stroke="url(#rg3)" stroke-width="4" stroke-linecap="round"/><ellipse cx="58" cy="117" rx="6" ry="3" fill="#22d3ee"/></g>
+    </svg>
+  </div>
+</div>
+
+<!-- BOT MENU -->
+<div class="bot-menu" id="botMenu" role="menu">
+  <div class="bot-menu-header" id="botMenuHeader">Olá! O que queres fazer?</div>
+  <div class="bot-menu-items">
+    <button class="bot-menu-item" data-bot-action="lang"><span class="bmi-icon">🌐</span><span class="bmi-label" data-i18n="menuLang">Mudar idioma</span><span class="bmi-value">PT</span></button>
+    <button class="bot-menu-item" data-bot-action="sound"><span class="bmi-icon">🔊</span><span class="bmi-label" data-i18n="menuSound">Sons</span><span class="bmi-value">ON</span></button>
+    <button class="bot-menu-item" data-bot-action="anim"><span class="bmi-icon">✨</span><span class="bmi-label" data-i18n="menuAnim">Animações</span><span class="bmi-value">ON</span></button>
+    <button class="bot-menu-item" data-bot-action="drag"><span class="bmi-icon">🖱️</span><span class="bmi-label" data-i18n="menuDrag">Mover bot</span><span class="bmi-value off">OFF</span></button>
+    <div class="bot-menu-sep"></div>
+    <button class="bot-menu-item" data-bot-action="export"><span class="bmi-icon">📤</span><span class="bmi-label" data-i18n="menuExport">Exportar backup</span></button>
+    <button class="bot-menu-item" data-bot-action="import"><span class="bmi-icon">📥</span><span class="bmi-label" data-i18n="menuImport">Importar prompts</span></button>
+    <button class="bot-menu-item" data-bot-action="tip"><span class="bmi-icon">💡</span><span class="bmi-label" data-i18n="menuTip">Dica aleatória</span></button>
+  </div>
+</div>
+
+<!-- BOT BUBBLE -->
+<div class="bot-bubble" id="botBubble"></div>
+
+<!-- TOAST -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- DELETE MODAL -->
+<div class="modal-backdrop" id="modal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3 data-i18n="deleteModalTitle">Eliminar este prompt?</h3>
+    <p data-i18n="deleteModalP">Esta ação é permanente e não pode ser desfeita.</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" data-close data-i18n="cancel">Cancelar</button>
+      <button class="btn btn-danger" id="confirmDelete" data-i18n="delete">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<!-- IMPORT MODAL -->
+<div class="modal-backdrop" id="importModal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3 data-i18n="importQuestion">Como queres importar?</h3>
+    <p data-i18n="importDesc">Escolhe se queres juntar os prompts importados aos atuais ou substituir toda a biblioteca.</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" data-close data-i18n="cancel">Cancelar</button>
+      <button class="btn btn-danger" data-import="replace" data-i18n="importReplace">Substituir</button>
+      <button class="btn btn-primary" data-import="merge" data-i18n="importMerge">Juntar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ============ I18N ============ */
+  const I18N = {
+    pt: {
+      statPrompts:'prompts', heroBadge:'✦ Biblioteca pessoal · zero configuração',
+      heroTitle:[{text:'Cria,'},{text:'guarda'},{text:'e'},{text:'copia',grad:true},{text:'prompts'},{text:'num instante'}],
+      heroP:'Tudo fica guardado localmente no teu navegador. Seleciona, clica em copiar e cola onde precisares — sem perder nada, sem contas, sem complicações.',
+      statBar1:'Prompts na biblioteca', statBar2:'Categorias únicas', statBar3:'Privacidade total',
+      marquee:'Guardado localmente <em class="star">✦</em> Copia com um clique <em class="star">✦</em> Sem contas <em class="star">✦</em> Zero configuração <em class="star">✦</em> Tudo no teu navegador <em class="star">✦</em>',
+      importHint:'Dica: clica no bot <b>🤖</b> no canto para abrir as opções (idioma, sons, animações, arrastar).',
+      newPrompt:'Novo prompt', editPrompt:'Editar prompt', cancelEdit:'Cancelar edição',
+      titlePlaceholder:'Título do prompt…', tagPlaceholder:'Categoria (ex: Código)',
+      contentPlaceholder:'Cola aqui o teu prompt completo…', chars:'caracteres',
+      savePrompt:'Guardar prompt', updatePrompt:'Atualizar prompt',
+      searchPlaceholder:'Procurar por título, conteúdo ou categoria…', allChip:'Todos',
+      copy:'Copiar', copied:'Copiado!', readMore:'Ler tudo ↓', showLess:'Mostrar menos ↑',
+      editTitle:'Editar', deleteTitle:'Eliminar',
+      emptySearchTitle:'Nada encontrado', emptySearchP:'Tenta outra procura ou escolhe a categoria "Todos".',
+      emptyTitle:'A tua biblioteca está vazia', emptyP:'Adiciona o teu primeiro prompt no formulário acima.',
+      copiedToast:'Copiado para a área de transferência', copyFail:'Não foi possível copiar.',
+      savedToast:'Prompt guardado na tua biblioteca', updatedToast:'Prompt atualizado com sucesso',
+      deletedToast:'Prompt eliminado', fillBoth:'Preenche o título e o conteúdo',
+      editCancelled:'Edição cancelada', storageFull:'Não foi possível guardar (armazenamento cheio)',
+      exportBtn:'Exportar', importBtn:'Importar',
+      exportDone:'Backup exportado com sucesso', importDone:'{n} prompts importados',
+      importError:'Ficheiro inválido ou vazio',
+      importQuestion:'Como queres importar?', importDesc:'Escolhe se queres juntar ou substituir.',
+      importMerge:'Juntar', importReplace:'Substituir',
+      deleteModalTitle:'Eliminar este prompt?', deleteModalP:'Esta ação é permanente e não pode ser desfeita.',
+      cancel:'Cancelar', delete:'Eliminar', defaultTag:'Geral',
+      preloaderText:'A inicializar PromptVault',
+      helperTips:['Dica: usa Ctrl+K para procurar ✦','Dica: Ctrl+Enter guarda o prompt ✦','Tudo é guardado localmente ✦','Exporta os teus prompts para backup ✦'],
+      welcome:'Bem-vindo ao PromptVault ✦',
+      menuHeader:'Olá! O que queres fazer?',
+      menuLang:'Mudar idioma', menuSound:'Sons', menuAnim:'Animações', menuDrag:'Mover bot',
+      menuExport:'Exportar backup', menuImport:'Importar prompts', menuTip:'Dica aleatória',
+      botDragTip:'Arrasta-me! ✦', botClickTip:'Precisas de ajuda? Clica em mim ✦',
+      bubbleLang:'A mudar idioma…', bubbleSound:'A configurar sons…', bubbleAnim:'A ajustar animações…',
+      bubbleDrag:'Modo arrastar…', bubbleExport:'A preparar backup…', bubbleImport:'A abrir importador…',
+      bubbleTip:'A pensar numa dica…',
+      toastLangEN:'Idioma: English', toastLangPT:'Idioma: Português',
+      toastSoundOn:'🔊 Sons ativados', toastSoundOff:'🔇 Sons desativados',
+      toastAnimOn:'✨ Animações ativadas', toastAnimOff:'⏸️ Animações pausadas (performance)',
+      toastDragOn:'🖱️ Arrasta o bot para o mover', toastDragOff:'👆 Clica no bot para opções',
+      nothingExport:'Nada para exportar'
+    },
+    en: {
+      statPrompts:'prompts', heroBadge:'✦ Personal library · zero setup',
+      heroTitle:[{text:'Create,'},{text:'save'},{text:'and'},{text:'copy',grad:true},{text:'prompts'},{text:'in an instant'}],
+      heroP:'Everything is stored locally in your browser. Select, click copy and paste wherever you need — no loss, no accounts, no hassle.',
+      statBar1:'Prompts in library', statBar2:'Unique categories', statBar3:'Total privacy',
+      marquee:'Stored locally <em class="star">✦</em> Copy with one click <em class="star">✦</em> No accounts <em class="star">✦</em> Zero setup <em class="star">✦</em> All in your browser <em class="star">✦</em>',
+      importHint:'Tip: click the <b>🤖</b> bot in the corner to open options (language, sounds, animations, drag).',
+      newPrompt:'New prompt', editPrompt:'Edit prompt', cancelEdit:'Cancel editing',
+      titlePlaceholder:'Prompt title…', tagPlaceholder:'Category (e.g. Code)',
+      contentPlaceholder:'Paste your full prompt here…', chars:'characters',
+      savePrompt:'Save prompt', updatePrompt:'Update prompt',
+      searchPlaceholder:'Search by title, content or category…', allChip:'All',
+      copy:'Copy', copied:'Copied!', readMore:'Read more ↓', showLess:'Show less ↑',
+      editTitle:'Edit', deleteTitle:'Delete',
+      emptySearchTitle:'Nothing found', emptySearchP:'Try another search or select "All".',
+      emptyTitle:'Your library is empty', emptyP:'Add your first prompt in the form above.',
+      copiedToast:'Copied to clipboard', copyFail:"Couldn't copy.",
+      savedToast:'Prompt saved to your library', updatedToast:'Prompt updated successfully',
+      deletedToast:'Prompt deleted', fillBoth:'Please fill in title and content',
+      editCancelled:'Edit cancelled', storageFull:"Couldn't save (storage full)",
+      exportBtn:'Export', importBtn:'Import',
+      exportDone:'Backup exported successfully', importDone:'{n} prompts imported',
+      importError:'Invalid or empty file',
+      importQuestion:'How do you want to import?', importDesc:'Choose whether to merge or replace.',
+      importMerge:'Merge', importReplace:'Replace',
+      deleteModalTitle:'Delete this prompt?', deleteModalP:'This action is permanent and cannot be undone.',
+      cancel:'Cancel', delete:'Delete', defaultTag:'General',
+      preloaderText:'Initializing PromptVault',
+      helperTips:['Tip: use Ctrl+K to search ✦','Tip: Ctrl+Enter saves the prompt ✦','Everything is stored locally ✦','Export your prompts for backup ✦'],
+      welcome:'Welcome to PromptVault ✦',
+      menuHeader:'Hi! What do you want to do?',
+      menuLang:'Change language', menuSound:'Sounds', menuAnim:'Animations', menuDrag:'Move bot',
+      menuExport:'Export backup', menuImport:'Import prompts', menuTip:'Random tip',
+      botDragTip:'Drag me! ✦', botClickTip:'Need help? Click me ✦',
+      bubbleLang:'Changing language…', bubbleSound:'Configuring sounds…', bubbleAnim:'Adjusting animations…',
+      bubbleDrag:'Drag mode…', bubbleExport:'Preparing backup…', bubbleImport:'Opening importer…',
+      bubbleTip:'Thinking of a tip…',
+      toastLangEN:'Language: English', toastLangPT:'Idioma: Português',
+      toastSoundOn:'🔊 Sounds on', toastSoundOff:'🔇 Sounds off',
+      toastAnimOn:'✨ Animations on', toastAnimOff:'⏸️ Animations paused (performance)',
+      toastDragOn:'🖱️ Drag the bot to move it', toastDragOff:'👆 Click the bot for options',
+      nothingExport:'Nothing to export'
+    }
+  };
+
+  /* ============ ESTADO ============ */
+  const STORE_KEY='promptvault.v4', LANG_KEY='promptvault.lang', SET_KEY='promptvault.settings', BOTPOS_KEY='promptvault.botPos';
+  let currentLang = localStorage.getItem(LANG_KEY) || 'pt';
+  let settings = { animations: true, sounds: true, dragBot: false };
+  try { Object.assign(settings, JSON.parse(localStorage.getItem(SET_KEY) || '{}')); } catch(e){}
+  let prompts = [];
+  let editingId = null, pendingDeleteId = null, pendingImport = null;
+  let activeTag = 'all', searchTerm = '';
+  const EMOJIS = ['✨','🚀','💡','🧠','🎨','📝','🔧','📊','🎯','🔮','⚡','🌌','🧩','📚','🛠️','💎','🪄','🌠'];
+
+  const $ = id => document.getElementById(id);
+  const grid=$('grid'), chipsEl=$('chips'), form=$('form'), fTitle=$('fTitle'), fTag=$('fTag'), fContent=$('fContent');
+  const counter=$('counter'), formTitle=$('formTitle'), submitLabel=$('submitLabel'), cancelEdit=$('cancelEdit');
+  const searchInput=$('search'), statCount=$('statCount'), toastEl=$('toast');
+  const modal=$('modal'), importModal=$('importModal'), confirmDelete=$('confirmDelete'), importFile=$('importFile');
+  const sb1=$('sb1'), sb2=$('sb2'), sb3=$('sb3'), sb1v=$('sb1v'), sb2v=$('sb2v');
+  const bot=$('helperBot'), botMenu=$('botMenu'), botBubble=$('botBubble'), botMenuHeader=$('botMenuHeader');
+
+  /* ============ UTILS ============ */
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function hashCode(str){let h=0;str=String(str||'geral');for(let i=0;i<str.length;i++){h=(h<<5)-h+str.charCodeAt(i);h|=0;}return Math.abs(h);}
+  function tagGradient(tag){const h=hashCode(tag)%360;return `linear-gradient(135deg,hsl(${h} 78% 36%),hsl(${(h+68)%360} 78% 20%))`;}
+  const t = k => I18N[currentLang][k] ?? I18N.pt[k] ?? k;
+
+  /* ============ SONS ============ */
+  let audioCtx = null;
+  function getAudioCtx(){
+    if (!audioCtx){
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      audioCtx = new Ctx();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+  function beep(freq, duration, type='sine', volume=0.07, when=0){
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime + when;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(volume, now + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+  function playSound(name, force=false){
+    if (!settings.sounds && !force) return;
+    try {
+      switch(name){
+        case 'click': beep(880,0.06,'sine',0.05); break;
+        case 'pop': beep(600,0.05,'sine',0.045); beep(900,0.05,'sine',0.045,0.03); break;
+        case 'toggle-on': beep(660,0.08,'sine',0.06); beep(990,0.12,'sine',0.06,0.07); break;
+        case 'toggle-off': beep(990,0.08,'sine',0.06); beep(660,0.12,'sine',0.06,0.07); break;
+        case 'success': beep(523,0.12,'sine',0.06); beep(659,0.12,'sine',0.06,0.1); beep(784,0.18,'sine',0.06,0.2); break;
+        case 'error': beep(200,0.2,'sawtooth',0.05); beep(160,0.25,'sawtooth',0.05,0.1); break;
+        case 'copy': beep(1200,0.06,'triangle',0.045); beep(1600,0.1,'triangle',0.045,0.05); break;
+        case 'drag-start': beep(400,0.05,'sine',0.03); break;
+        case 'drag-end': beep(600,0.05,'sine',0.035); break;
+        case 'whoosh': {
+          const ctx = getAudioCtx(); if (!ctx) break;
+          const now = ctx.currentTime;
+          const bufSize = Math.floor(ctx.sampleRate * 0.3);
+          const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i=0;i<bufSize;i++) data[i] = (Math.random()*2-1) * Math.pow(1 - i/bufSize, 2);
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(800, now);
+          filter.frequency.exponentialRampToValueAtTime(3000, now + 0.2);
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.03, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+          src.connect(filter).connect(gain).connect(ctx.destination);
+          src.start(now);
+          break;
+        }
+      }
+    } catch(e){}
+  }
+
+  /* ============ PERSISTÊNCIA ============ */
+  function savePrompts(){
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(prompts)); }
+    catch(e){ toast(t('storageFull'), 'error'); }
+  }
+  function saveSettings(){ try { localStorage.setItem(SET_KEY, JSON.stringify(settings)); } catch(e){} }
+  function loadPrompts(){
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw === null){ prompts = SEED.slice(); savePrompts(); }
+      else prompts = JSON.parse(raw) || [];
+    } catch(e){ prompts = []; }
+  }
+
+  /* ============ SEED ============ */
+  const SEED = [
+    { id:uid(), title:'Explicar código como a um sénior', tag:'Código', content:'Analisa o código seguinte e explica-o como se estivesses a falar com um programador sénior.\n\nInclui:\n1. O propósito geral do bloco.\n2. Complexidade temporal e espacial.\n3. Possíveis edge cases.\n4. Versão melhorada e comentada.\n\nCódigo:\n"""\n<cola aqui>\n"""', createdAt:Date.now() },
+    { id:uid(), title:'Reescrever texto com tom profissional', tag:'Escrita', content:'Reescreve o texto mantendo exatamente o mesmo significado, com tom profissional, claro e confiante.\n\nRegras:\n- Remove redundâncias.\n- Frases curtas.\n- Português de Portugal.\n\nTexto:\n"""\n<cola aqui>\n"""', createdAt:Date.now()-1000 },
+    { id:uid(), title:'Ideias de conteúdo para redes sociais', tag:'Marketing', content:'Gera 10 ideias de conteúdo para redes sociais sobre "<tema>".\n\nPara cada ideia:\n- Formato\n- Gancho inicial\n- Objetivo\n- CTA sugerido\n\nPúblico-alvo: <descrever>.', createdAt:Date.now()-2000 }
+  ];
+
+  /* ============ TOAST ============ */
+  let toastTimer = null;
+  function toast(msg, type='success'){
+    toastEl.className = 'toast show' + (type === 'error' ? ' error' : '');
+    toastEl.innerHTML = `<span class="toast-icon">${type==='error'?'!':'✓'}</span><span>${esc(msg)}</span>`;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+  }
+
+  /* ============ APPLY LANG / SETTINGS ============ */
+  function applyLang(){
+    document.documentElement.lang = currentLang;
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const v = I18N[currentLang][el.dataset.i18n];
+      if (typeof v === 'string') el.innerHTML = v;
+    });
+    document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+      el.placeholder = I18N[currentLang][el.dataset.i18nPh] || '';
+    });
+    document.querySelectorAll('.lang-opt').forEach(o => o.classList.toggle('active', o.dataset.lang === currentLang));
+    $('preloaderText').textContent = t('preloaderText');
+    botMenuHeader.textContent = t('menuHeader');
+    updateBotTip();
+    updateTagDatalist();
+    renderHeroTitle();
+    updateCounter();
+    updateBotMenu();
+    render();
+  }
+  function updateBotTip(){
+    bot.setAttribute('data-tip', settings.dragBot ? t('botDragTip') : t('botClickTip'));
+  }
+  function applySettings(){
+    document.documentElement.classList.toggle('no-anim', !settings.animations);
+    bot.classList.toggle('drag-enabled', settings.dragBot);
+    updateBotTip();
+    updateBotMenu();
+    if (!settings.animations){
+      particlesRunning = false;
+      glowRunning = false;
+    } else {
+      if (!particlesRunning){ particlesRunning = true; drawParticles(); }
+      if (!glowRunning){ glowRunning = true; glowLoop(); }
+    }
+  }
+  function setLang(lang){
+    if (lang === currentLang) return;
+    currentLang = lang;
+    localStorage.setItem(LANG_KEY, lang);
+    playSound('toggle-on');
+    applyLang();
+    toast(lang === 'pt' ? t('toastLangPT') : t('toastLangEN'));
+  }
+  function updateTagDatalist(){
+    const tags = currentLang === 'pt'
+      ? ['Geral','Código','Escrita','Imagem','Marketing','Análise','Produtividade','Educação','Negócios','Criatividade']
+      : ['General','Code','Writing','Image','Marketing','Analysis','Productivity','Education','Business','Creativity'];
+    $('tagList').innerHTML = tags.map(x => `<option value="${esc(x)}"></option>`).join('');
+  }
+  function renderHeroTitle(){
+    $('heroTitle').innerHTML = I18N[currentLang].heroTitle.map((w,i) => {
+      const cls = w.grad ? 'word grad' : 'word';
+      return `<span class="${cls}" style="animation-delay:${0.15+i*0.13}s">${esc(w.text)}</span>`;
+    }).join('');
+  }
+
+  /* ============ BOT MENU ============ */
+  let menuOpen = false;
+  function updateBotMenu(){
+    const langItem = botMenu.querySelector('[data-bot-action="lang"] .bmi-value');
+    if (langItem) langItem.textContent = currentLang.toUpperCase();
+    const soundItem = botMenu.querySelector('[data-bot-action="sound"] .bmi-value');
+    if (soundItem){ soundItem.textContent = settings.sounds ? 'ON' : 'OFF'; soundItem.classList.toggle('off', !settings.sounds); }
+    const animItem = botMenu.querySelector('[data-bot-action="anim"] .bmi-value');
+    if (animItem){ animItem.textContent = settings.animations ? 'ON' : 'OFF'; animItem.classList.toggle('off', !settings.animations); }
+    const dragItem = botMenu.querySelector('[data-bot-action="drag"] .bmi-value');
+    if (dragItem){ dragItem.textContent = settings.dragBot ? 'ON' : 'OFF'; dragItem.classList.toggle('off', !settings.dragBot); dragItem.classList.toggle('on', settings.dragBot); }
+  }
+  function positionBotMenu(){
+    const rect = bot.getBoundingClientRect();
+    const menuW = Math.min(290, window.innerWidth - 20);
+    botMenu.style.width = menuW + 'px';
+    const menuH = botMenu.offsetHeight || 400;
+    const spaceAbove = rect.top, spaceBelow = window.innerHeight - rect.bottom;
+    const showAbove = spaceAbove > menuH || spaceAbove > spaceBelow;
+    if (showAbove){
+      botMenu.style.bottom = (window.innerHeight - rect.top + 14) + 'px';
+      botMenu.style.top = 'auto';
+      botMenu.style.transformOrigin = 'bottom center';
+    } else {
+      botMenu.style.top = (rect.bottom + 14) + 'px';
+      botMenu.style.bottom = 'auto';
+      botMenu.style.transformOrigin = 'top center';
+    }
+    let left = rect.left + rect.width/2 - menuW/2;
+    left = Math.max(10, Math.min(window.innerWidth - menuW - 10, left));
+    botMenu.style.left = left + 'px';
+  }
+  function openBotMenu(){
+    if (menuOpen){ closeBotMenu(); return; }
+    playSound('whoosh');
+    positionBotMenu();
+    updateBotMenu();
+    botMenu.classList.add('open');
+    menuOpen = true;
+  }
+  function closeBotMenu(){
+    botMenu.classList.remove('open');
+    menuOpen = false;
+  }
+  document.addEventListener('click', e => {
+    if (!menuOpen) return;
+    if (botMenu.contains(e.target) || bot.contains(e.target)) return;
+    closeBotMenu();
+  });
+  window.addEventListener('resize', () => {
+    if (menuOpen) positionBotMenu();
+    if (bot.style.left && bot.style.top){
+      const rect = bot.getBoundingClientRect();
+      let nx = rect.left, ny = rect.top;
+      if (nx < 0) nx = 0;
+      if (ny < 0) ny = 0;
+      if (nx + rect.width > window.innerWidth) nx = window.innerWidth - rect.width;
+      if (ny + rect.height > window.innerHeight) ny = window.innerHeight - rect.height;
+      if (nx !== rect.left) bot.style.left = nx + 'px';
+      if (ny !== rect.top) bot.style.top = ny + 'px';
+    }
+  });
+
+  /* ============ BOT ACTIONS ============ */
+  function showBotBubble(text){
+    const rect = bot.getBoundingClientRect();
+    botBubble.textContent = text;
+    botBubble.style.left = (rect.left + rect.width/2) + 'px';
+    botBubble.style.top = (rect.top - 8) + 'px';
+    botBubble.classList.add('show');
+  }
+  function hideBotBubble(){ botBubble.classList.remove('show'); }
+
+  async function botPerform(action, bubbleText, callback){
+    if (menuOpen) closeBotMenu();
+    showBotBubble(bubbleText);
+    bot.classList.add('bot-working');
+    playSound('click');
+    await new Promise(r => setTimeout(r, 800));
+    bot.classList.remove('bot-working');
+    hideBotBubble();
+    callback();
+  }
+
+  botMenu.addEventListener('click', e => {
+    const btn = e.target.closest('[data-bot-action]');
+    if (!btn) return;
+    const action = btn.dataset.botAction;
+    handleBotAction(action);
+  });
+
+  function handleBotAction(action){
+    switch(action){
+      case 'lang':
+        botPerform('lang', t('bubbleLang'), () => setLang(currentLang === 'pt' ? 'en' : 'pt'));
+        break;
+      case 'sound':
+        botPerform('sound', t('bubbleSound'), () => {
+          if (settings.sounds){ playSound('toggle-off', true); settings.sounds = false; saveSettings(); updateBotMenu(); toast(t('toastSoundOff')); }
+          else { settings.sounds = true; saveSettings(); playSound('toggle-on'); updateBotMenu(); toast(t('toastSoundOn')); }
+        });
+        break;
+      case 'anim':
+        botPerform('anim', t('bubbleAnim'), () => {
+          settings.animations = !settings.animations;
+          saveSettings();
+          applySettings();
+          playSound(settings.animations ? 'toggle-on' : 'toggle-off');
+          toast(settings.animations ? t('toastAnimOn') : t('toastAnimOff'));
+        });
+        break;
+      case 'drag':
+        botPerform('drag', t('bubbleDrag'), () => {
+          settings.dragBot = !settings.dragBot;
+          saveSettings();
+          applySettings();
+          playSound(settings.dragBot ? 'toggle-on' : 'toggle-off');
+          toast(settings.dragBot ? t('toastDragOn') : t('toastDragOff'));
+        });
+        break;
+      case 'export':
+        botPerform('export', t('bubbleExport'), () => doExport());
+        break;
+      case 'import':
+        botPerform('import', t('bubbleImport'), () => importFile.click());
+        break;
+      case 'tip':
+        botPerform('tip', t('bubbleTip'), () => {
+          const tips = I18N[currentLang].helperTips;
+          toast(tips[Math.floor(Math.random()*tips.length)]);
+        });
+        break;
+    }
+  }
+
+  /* ============ DRAG BOT ============ */
+  let dragStart = null, dragMoved = false, justDragged = false;
+
+  // Restaurar posição guardada
+  try {
+    const pos = JSON.parse(localStorage.getItem(BOTPOS_KEY) || 'null');
+    if (pos && typeof pos.x === 'number' && typeof pos.y === 'number'){
+      bot.style.left = pos.x + 'px';
+      bot.style.top = pos.y + 'px';
+      bot.style.right = 'auto';
+      bot.style.bottom = 'auto';
+    }
+  } catch(e){}
+
+  bot.addEventListener('pointerdown', e => {
+    if (!settings.dragBot) return;
+    e.preventDefault();
+    const rect = bot.getBoundingClientRect();
+    dragStart = { x: e.clientX, y: e.clientY, botX: rect.left, botY: rect.top, pointerId: e.pointerId };
+    dragMoved = false;
+    bot.setPointerCapture(e.pointerId);
+    bot.classList.add('dragging');
+    playSound('drag-start');
+  });
+  bot.addEventListener('pointermove', e => {
+    if (!dragStart) return;
+    const dx = e.clientX - dragStart.x;
+    const dy = e.clientY - dragStart.y;
+    if (Math.abs(dx) > 3 || Math.abs(dy) > 3) dragMoved = true;
+    if (!dragMoved) return;
+    const rect = bot.getBoundingClientRect();
+    let nx = dragStart.botX + dx;
+    let ny = dragStart.botY + dy;
+    nx = Math.max(0, Math.min(window.innerWidth - rect.width, nx));
+    ny = Math.max(0, Math.min(window.innerHeight - rect.height, ny));
+    bot.style.left = nx + 'px';
+    bot.style.top = ny + 'px';
+    bot.style.right = 'auto';
+    bot.style.bottom = 'auto';
+  });
+  bot.addEventListener('pointerup', e => {
+    if (!dragStart) return;
+    bot.releasePointerCapture(dragStart.pointerId);
+    bot.classList.remove('dragging');
+    if (dragMoved){
+      justDragged = true;
+      setTimeout(() => justDragged = false, 200);
+      playSound('drag-end');
+      const rect = bot.getBoundingClientRect();
+      try { localStorage.setItem(BOTPOS_KEY, JSON.stringify({ x: rect.left, y: rect.top })); } catch(e){}
+    }
+    dragStart = null;
+  });
+  bot.addEventListener('pointercancel', () => {
+    if (!dragStart) return;
+    bot.classList.remove('dragging');
+    dragStart = null;
+  });
+
+  bot.addEventListener('click', e => {
+    if (justDragged) return;
+    if (settings.dragBot){
+      // Se em modo drag mas user clicou sem mover, abre menu
+      if (!dragStart) openBotMenu();
+    } else {
+      openBotMenu();
+    }
+  });
+
+  /* ============ RENDER ============ */
+  function getFiltered(){
+    const q = searchTerm.trim().toLowerCase();
+    return prompts.filter(p => {
+      const mt = activeTag === 'all' || p.tag === activeTag;
+      const hay = (p.title + ' ' + p.content + ' ' + (p.tag || '')).toLowerCase();
+      return mt && (!q || hay.includes(q));
+    });
+  }
+  function renderChips(){
+    const tags = [...new Set(prompts.map(p => p.tag).filter(Boolean))].sort((a,b) => a.localeCompare(b));
+    const all = [{ key:'all', label:t('allChip') }, ...tags.map(x => ({ key:x, label:x }))];
+    chipsEl.innerHTML = all.map(x => `<button class="chip ${activeTag===x.key?'active':''}" data-tag="${esc(x.key)}">${esc(x.label)}</button>`).join('');
+  }
+  function cardHTML(p, i){
+    const h = hashCode(p.tag) % 360;
+    const emoji = EMOJIS[hashCode(p.title) % EMOJIS.length];
+    const long = p.content.length > 210;
+    return `
+    <article class="card" data-id="${p.id}" style="animation-delay:${Math.min(i,14)*45}ms">
+      <div class="card-art" style="background:${tagGradient(p.tag)}"><span class="art-emoji">${emoji}</span></div>
+      <div class="card-body">
+        <div class="card-top">
+          <h3 class="card-title">${esc(p.title)}</h3>
+          <span class="tag-pill" style="--h:${h}">${esc(p.tag || t('defaultTag'))}</span>
+        </div>
+        <p class="card-text" data-text>${esc(p.content)}</p>
+        ${long ? `<button class="more-btn" data-action="more">${esc(t('readMore'))}</button>` : ''}
+        <div class="card-actions">
+          <button class="btn btn-copy" data-action="copy">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>${esc(t('copy'))}</span>
+          </button>
+          <button class="icon-btn" data-action="edit" title="${esc(t('editTitle'))}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          </button>
+          <button class="icon-btn danger" data-action="delete" title="${esc(t('deleteTitle'))}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          </button>
+        </div>
+      </div>
+    </article>`;
+  }
+  function updateStats(){
+    const tags = [...new Set(prompts.map(p => p.tag).filter(Boolean))];
+    statCount.textContent = prompts.length;
+    sb1v.textContent = prompts.length;
+    sb2v.textContent = tags.length;
+    requestAnimationFrame(() => {
+      sb1.style.width = Math.min(100, prompts.length*8) + '%';
+      sb2.style.width = Math.min(100, tags.length*14) + '%';
+      sb3.style.width = '100%';
+    });
+  }
+  function render(){
+    renderChips();
+    const list = getFiltered();
+    if (!list.length){
+      const empty = prompts.length
+        ? { t:t('emptySearchTitle'), p:t('emptySearchP'), e:'🔍' }
+        : { t:t('emptyTitle'), p:t('emptyP'), e:'✦' };
+      grid.innerHTML = `<div class="empty"><div class="empty-orb">${empty.e}</div><h3>${esc(empty.t)}</h3><p>${esc(empty.p)}</p></div>`;
+    } else {
+      grid.innerHTML = list.map(cardHTML).join('');
+    }
+    updateStats();
+  }
+
+  /* ============ COPY ============ */
+  async function copyToClipboard(text){
+    try {
+      if (navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(text); return true; }
+    } catch(e){}
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly','');
+      ta.style.cssText = 'position:fixed;top:0;left:-9999px;opacity:0;';
+      document.body.appendChild(ta);
+      ta.select(); ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch(e){ return false; }
+  }
+  function markCopied(card, btn){
+    btn.classList.add('copied');
+    btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>${esc(t('copied'))}</span>`;
+    card.classList.add('flash');
+    setTimeout(() => {
+      card.classList.remove('flash');
+      btn.classList.remove('copied');
+      btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>${esc(t('copy'))}</span>`;
+    }, 1900);
+  }
+
+  /* ============ FORM ============ */
+  function updateCounter(){ counter.textContent = `${fContent.value.length} ${t('chars')}`; }
+  function resetForm(){
+    editingId = null;
+    fTitle.value = ''; fTag.value = ''; fContent.value = '';
+    formTitle.textContent = t('newPrompt'); formTitle.dataset.i18n = 'newPrompt';
+    submitLabel.textContent = t('savePrompt'); submitLabel.dataset.i18n = 'savePrompt';
+    cancelEdit.hidden = true;
+    updateCounter();
+  }
+  function startEdit(id){
+    const p = prompts.find(x => x.id === id); if (!p) return;
+    editingId = id;
+    fTitle.value = p.title; fTag.value = p.tag || ''; fContent.value = p.content;
+    formTitle.textContent = t('editPrompt'); formTitle.dataset.i18n = 'editPrompt';
+    submitLabel.textContent = t('updatePrompt'); submitLabel.dataset.i18n = 'updatePrompt';
+    cancelEdit.hidden = false;
+    updateCounter();
+    window.scrollTo({ top:0, behavior:'smooth' });
+    setTimeout(() => fTitle.focus({ preventScroll:true }), 350);
+  }
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const title = fTitle.value.trim();
+    const content = fContent.value.trim();
+    const tag = fTag.value.trim() || t('defaultTag');
+    if (!title || !content){ playSound('error'); toast(t('fillBoth'), 'error'); return; }
+    if (editingId){
+      const p = prompts.find(x => x.id === editingId);
+      if (p){ p.title = title; p.tag = tag; p.content = content; p.updatedAt = Date.now(); }
+      playSound('success'); toast(t('updatedToast')); resetForm();
+    } else {
+      prompts.unshift({ id:uid(), title, tag, content, createdAt:Date.now() });
+      playSound('success'); toast(t('savedToast'));
+      fTitle.value = ''; fTag.value = ''; fContent.value = '';
+      updateCounter(); fTitle.focus();
+    }
+    savePrompts(); render();
+  });
+  cancelEdit.addEventListener('click', () => { resetForm(); playSound('click'); toast(t('editCancelled')); });
+  fContent.addEventListener('input', updateCounter);
+
+  /* ============ EXPORT / IMPORT ============ */
+  function doExport(){
+    if (!prompts.length){ toast(t('nothingExport'), 'error'); return; }
+    const data = JSON.stringify({
+      app:'PromptVault', version:4, exportedAt:new Date().toISOString(),
+      prompts: prompts.map(p => ({ title:p.title, tag:p.tag, content:p.content }))
+    }, null, 2);
+    const blob = new Blob([data], { type:'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `promptvault-backup-${new Date().toISOString().slice(0,10)}.json`;
+    document.body.appendChild(a);
+    a.click(); a.remove();
+    URL.revokeObjectURL(url);
+    playSound('success'); toast(t('exportDone'));
+  }
+  $('exportBtn').addEventListener('click', () => { playSound('click'); doExport(); });
+  $('importBtn').addEventListener('click', () => { playSound('click'); importFile.click(); });
+  importFile.addEventListener('change', async e => {
+    const file = e.target.files[0]; importFile.value = '';
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const data = JSON.parse(text);
+      const arr = Array.isArray(data) ? data : (data.prompts || []);
+      const valid = arr.filter(p => p && p.title && p.content);
+      if (!valid.length){ playSound('error'); toast(t('importError'), 'error'); return; }
+      pendingImport = valid;
+      importModal.classList.add('open');
+      playSound('pop');
+    } catch(err){ playSound('error'); toast(t('importError'), 'error'); }
+  });
+  importModal.addEventListener('click', e => {
+    if (e.target === importModal || e.target.hasAttribute('data-close')){
+      importModal.classList.remove('open'); pendingImport = null; return;
+    }
+    const btn = e.target.closest('[data-import]'); if (!btn) return;
+    doImport(btn.dataset.import);
+  });
+  function doImport(mode){
+    if (!pendingImport) return;
+    const clean = pendingImport.map(p => ({
+      id: uid(),
+      title: String(p.title).trim().slice(0,120),
+      tag: String(p.tag || t('defaultTag')).trim().slice(0,30),
+      content: String(p.content),
+      createdAt: Date.now()
+    })).filter(p => p.title && p.content);
+    if (mode === 'replace') prompts = clean;
+    else prompts = [...prompts, ...clean];
+    savePrompts(); render();
+    importModal.classList.remove('open');
+    const n = clean.length; pendingImport = null;
+    playSound('success');
+    toast(t('importDone').replace('{n}', n));
+  }
+
+  /* ============ DELEGAÇÃO GRID ============ */
+  grid.addEventListener('click', async e => {
+    const btn = e.target.closest('[data-action]'); if (!btn) return;
+    const card = btn.closest('.card'); if (!card) return;
+    const id = card.dataset.id;
+    const prompt = prompts.find(p => p.id === id); if (!prompt) return;
+    const action = btn.dataset.action;
+    if (action === 'copy'){
+      const ok = await copyToClipboard(prompt.content);
+      if (ok){ playSound('copy'); markCopied(card, btn); toast(t('copiedToast')); }
+      else { playSound('error'); toast(t('copyFail'), 'error'); }
+    }
+    if (action === 'edit'){ playSound('click'); startEdit(id); }
+    if (action === 'delete'){ playSound('click'); pendingDeleteId = id; modal.classList.add('open'); }
+    if (action === 'more'){
+      const text = card.querySelector('[data-text]');
+      text.classList.toggle('expanded');
+      btn.textContent = text.classList.contains('expanded') ? t('showLess') : t('readMore');
+      playSound('click');
+    }
+  });
+  grid.addEventListener('mousemove', e => {
+    if (!settings.animations) return;
+    const card = e.target.closest('.card'); if (!card) return;
+    const rect = card.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    card.style.setProperty('--rx', (-y*10).toFixed(2) + 'deg');
+    card.style.setProperty('--ry', (x*10).toFixed(2) + 'deg');
+  });
+  grid.addEventListener('mouseout', e => {
+    const card = e.target.closest('.card'); if (!card) return;
+    if (card.contains(e.relatedTarget)) return;
+    card.style.setProperty('--rx','0deg');
+    card.style.setProperty('--ry','0deg');
+  });
+
+  chipsEl.addEventListener('click', e => {
+    const chip = e.target.closest('.chip'); if (!chip) return;
+    activeTag = chip.dataset.tag;
+    playSound('click');
+    render();
+  });
+  searchInput.addEventListener('input', () => { searchTerm = searchInput.value; render(); });
+
+  /* ============ MODAL DELETE ============ */
+  function closeModal(){ modal.classList.remove('open'); pendingDeleteId = null; }
+  modal.addEventListener('click', e => {
+    if (e.target === modal || e.target.hasAttribute('data-close')) closeModal();
+  });
+  confirmDelete.addEventListener('click', () => {
+    if (!pendingDeleteId) return;
+    const id = pendingDeleteId;
+    prompts = prompts.filter(p => p.id !== id);
+    if (editingId === id) resetForm();
+    savePrompts(); render(); closeModal();
+    playSound('pop'); toast(t('deletedToast'));
+  });
+
+  /* ============ HINT ============ */
+  $('hintClose').addEventListener('click', () => { $('hintBanner').classList.add('hidden'); playSound('click'); });
+
+  /* ============ LANG TOGGLE HEADER ============ */
+  document.querySelectorAll('.lang-opt').forEach(o => {
+    o.addEventListener('click', () => setLang(o.dataset.lang));
+  });
+
+  /* ============ ATALHOS ============ */
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape'){
+      if (importModal.classList.contains('open')){ importModal.classList.remove('open'); pendingImport = null; }
+      else if (modal.classList.contains('open')) closeModal();
+      else if (menuOpen) closeBotMenu();
+      else if (editingId){ resetForm(); toast(t('editCancelled')); }
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') form.requestSubmit();
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k'){
+      e.preventDefault(); searchInput.focus(); searchInput.select();
+    }
+  });
+
+  /* ============ PRELOADER ============ */
+  function hidePreloader(){
+    $('preloader').classList.add('done');
+    document.body.classList.remove('loading');
+  }
+  window.addEventListener('load', () => setTimeout(hidePreloader, 2000));
+  setTimeout(() => { if (document.body.classList.contains('loading')) hidePreloader(); }, 2600);
+
+  /* ============ CURSOR GLOW ============ */
+  const glow = $('cursorGlow');
+  let mx = innerWidth/2, my = innerHeight/2, gx = mx, gy = my;
+  let glowRunning = true;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  function glowLoop(){
+    if (!glowRunning) return;
+    gx += (mx - gx) * 0.12;
+    gy += (my - gy) * 0.12;
+    glow.style.transform = `translate(${gx-230}px,${gy-230}px)`;
+    requestAnimationFrame(glowLoop);
+  }
+  glowLoop();
+
+  /* ============ PARTÍCULAS ============ */
+  const canvas = $('particles');
+  const ctx = canvas.getContext('2d');
+  let W = 0, H = 0, dpr = 1;
+  const particles = [];
+  const pmouse = { x:-9999, y:-9999 };
+  let particlesRunning = true;
+  function resizeParticles(){
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    particles.length = 0;
+    const count = Math.min(70, Math.floor(W*H/18000));
+    for (let i=0;i<count;i++){
+      particles.push({
+        x: Math.random()*W, y: Math.random()*H,
+        vx: (Math.random()-0.5)*0.35, vy: (Math.random()-0.5)*0.35,
+        r: Math.random()*1.7 + 0.6,
+        hue: Math.random() < 0.55 ? 260 : 190
+      });
+    }
+  }
+  function drawParticles(){
+    if (!particlesRunning) return;
+    ctx.clearRect(0, 0, W, H);
+    for (let i=0;i<particles.length;i++){
+      for (let j=i+1;j<particles.length;j++){
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const d = Math.hypot(dx, dy);
+        if (d < 130){
+          ctx.strokeStyle = `hsla(260,85%,72%,${0.13*(1-d/130)})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.stroke();
+        }
+      }
+    }
+    for (const p of particles){
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0 || p.x > W) p.vx *= -1;
+      if (p.y < 0 || p.y > H) p.vy *= -1;
+      const dx = p.x - pmouse.x;
+      const dy = p.y - pmouse.y;
+      const d = Math.hypot(dx, dy);
+      if (d < 130 && d > 0.1){ p.x += (dx/d)*0.9; p.y += (dy/d)*0.9; }
+      ctx.fillStyle = `hsla(${p.hue},92%,72%,0.8)`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+      ctx.fill();
+    }
+    requestAnimationFrame(drawParticles);
+  }
+  document.addEventListener('mousemove', e => { pmouse.x = e.clientX; pmouse.y = e.clientY; });
+  document.addEventListener('mouseleave', () => { pmouse.x = -9999; pmouse.y = -9999; });
+  window.addEventListener('resize', resizeParticles);
+  resizeParticles();
+  drawParticles();
+
+  /* ============ ARRANQUE ============ */
+  loadPrompts();
+  applySettings();
+  applyLang();
+  setTimeout(() => toast(t('welcome')), 2400);
+})();
+</script>
+</body>
+</html>
